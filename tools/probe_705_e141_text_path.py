@@ -58,16 +58,16 @@ def inspect(main):
     pointers = struct.unpack_from("<18I", main, ptr_off)
     tables = []
     for index, pointer in enumerate(pointers):
-        table_off = address_offset(pointer, MAP_WORDS * 2, len(main))
-        values = struct.unpack_from("<716H", main, table_off)
-        codepoints = sorted({v for v in values if 0x0400 <= v < 0x0530})
+        table_off = address_offset(pointer, MAP_WORDS * 14, len(main))
+        values = struct.unpack_from("<5012H", main, table_off)
+        fields = [values[field::7] for field in range(7)]
+        cyrillic_counts = [len({v for v in lane if 0x0400 <= v < 0x0530}) for lane in fields]
         tables.append({
             "index": index,
             "address": hex(pointer),
-            "unique_cyrillic_values": len(codepoints),
-            "basic_cyrillic_complete": all(v in codepoints for v in range(0x0400, 0x0460)),
-            "extended_cyrillic_complete": all(v in codepoints for v in range(0x0460, 0x0530)),
-            "first_values": [f"U+{v:04X}" for v in values[:12]],
+            "record_size_bytes": 14,
+            "cyrillic_range_counts_by_field": cyrillic_counts,
+            "first_record_fields": [f"0x{v:04X}" for v in values[:7]],
         })
 
     labels = {}
@@ -102,7 +102,8 @@ def inspect(main):
             "selector_initializer": hex(SELECTOR_INIT),
         },
         "map_count": MAP_COUNT,
-        "entries_per_map": MAP_WORDS,
+        "records_per_map": MAP_WORDS,
+        "fields_per_record": 7,
         "maps": tables,
         "direct_calls": {
             "to_character_map_converter": {"count": len(converter_calls), "sites": converter_calls},
