@@ -17,8 +17,8 @@ CONVERTER = 0x2013C9D4
 TEXT_WRAPPER = 0x2013D220
 SELECTOR_INIT = 0x201356D4
 LABELS = {
-    "display_english": b"Display Language\\0",
-    "system_english": b"System Language\\0",
+    "display_english": b"Display Language\0",
+    "system_english": b"System Language\0",
     "display_japanese": bytes.fromhex("95 5c 8e a6 8c be 8c ea 00"),
     "system_japanese": bytes.fromhex("83 56 83 58 83 65 83 80 8c be 8c ea 00"),
 }
