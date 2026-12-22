@@ -1,61 +1,70 @@
-"""Inspect candidate E141 character-conversion tables without modifying firmware."""
+"""Inspect seven-word E141 character-map records without modifying firmware."""
 
 import argparse
 import json
-from pathlib import Path
 import struct
+from hashlib import sha256
+from pathlib import Path
 
 from tools.decode_705_main import decode_main
 
-MAIN_BASE = 0x20005000
-EXPECTED_MAIN_SHA256 = "c6dcce4721b373bce1554abdc6a00d74726b4214f7d20e2e146577504b2692a9"
-TABLE_POINTERS = 0x20142138
+BASE = 0x20005000
+MAIN_SHA256 = "c6dcce4721b373bce1554abdc6a00d74726b4214f7d20e2e146577504b2692a9"
+POINTER_ARRAY = 0x20142138
 TABLE_COUNT = 18
-TABLE_WORDS = 716
-CYRILLIC_START = 0x0400
-CYRILLIC_END = 0x0530
+CHARACTER_COUNT = 716
+FIELDS_PER_CHARACTER = 7
+
+
+def offset(address, size, length):
+    start = address - BASE
+    if start < 0 or start + size > length:
+        raise ValueError(f"address outside E141 main image: 0x{address:08X}")
+    return start
 
 
 def inspect(main):
-    from hashlib import sha256
     digest = sha256(main).hexdigest()
-    if digest != EXPECTED_MAIN_SHA256:
+    if digest != MAIN_SHA256:
         raise ValueError(f"unverified E141 main image SHA-256: {digest}")
-
-    def offset(address, size):
-        start = address - MAIN_BASE
-        if start < 0 or start + size > len(main):
-            raise ValueError(f"address range outside E141 main image: 0x{address:08X}+0x{size:X}")
-        return start
-
-    pointer_offset = offset(TABLE_POINTERS, TABLE_COUNT * 4)
-    pointers = struct.unpack_from("<18I", main, pointer_offset)
+    ptr_off = offset(POINTER_ARRAY, TABLE_COUNT * 4, len(main))
+    pointers = struct.unpack_from("<18I", main, ptr_off)
     tables = []
     for index, pointer in enumerate(pointers):
-        table_offset = offset(pointer, TABLE_WORDS * 2)
-        values = struct.unpack_from("<716H", main, table_offset)
-        mapped = sorted({value for value in values if CYRILLIC_START <= value < CYRILLIC_END})
-        basic = all(codepoint in mapped for codepoint in range(0x0400, 0x0460))
+        size = CHARACTER_COUNT * FIELDS_PER_CHARACTER * 2
+        table_off = offset(pointer, size, len(main))
+        values = struct.unpack_from("<5012H", main, table_off)
+        fields = []
+        for field in range(FIELDS_PER_CHARACTER):
+            lane = values[field::FIELDS_PER_CHARACTER]
+            cyrillic = sorted({v for v in lane if 0x0400 <= v < 0x0530})
+            fields.append({
+                "field": field,
+                "unique_values": len(set(lane)),
+                "cyrillic_values_in_range": len(cyrillic),
+                "basic_cyrillic_complete": all(v in cyrillic for v in range(0x0400, 0x0460)),
+                "extended_cyrillic_complete": all(v in cyrillic for v in range(0x0460, 0x0530)),
+                "first_values": [f"0x{v:04X}" for v in lane[:12]],
+            })
         tables.append({
             "index": index,
-            "pointer": f"0x{pointer:08X}",
-            "entries": len(values),
-            "nonzero_entries": sum(value != 0 for value in values),
-            "unique_cyrillic_codepoints": len(mapped),
-            "basic_cyrillic_complete": basic,
-            "extended_cyrillic_complete": all(codepoint in mapped for codepoint in range(0x0460, 0x0530)),
-            "cyrillic_codepoints": [f"U+{value:04X}" for value in mapped],
+            "address": f"0x{pointer:08X}",
+            "record_count_examined": CHARACTER_COUNT,
+            "fields_per_record": FIELDS_PER_CHARACTER,
+            "fields": fields,
         })
     return {
         "main_sha256": digest,
-        "table_pointer_array": f"0x{TABLE_POINTERS:08X}",
+        "pointer_array": f"0x{POINTER_ARRAY:08X}",
         "table_count": TABLE_COUNT,
-        "entries_per_table": TABLE_WORDS,
+        "record_count_examined": CHARACTER_COUNT,
+        "record_size_bytes": FIELDS_PER_CHARACTER * 2,
         "tables": tables,
         "interpretation": (
-            "These are candidate Unicode conversion tables referenced by E141 code. "
-            "Their selector semantics and connection to the normal menu-string path "
-            "must be established separately."
+            "The converter copies seven 16-bit fields (14 bytes) for one indexed record. "
+            "These fields are not a flat Unicode codepoint array. Counts by field are "
+            "descriptive only; their semantics and the menu-selected map still require "
+            "runtime tracing."
         ),
     }
 
@@ -66,8 +75,8 @@ def main_cli():
     args = parser.parse_args()
     try:
         _boot, main, manifest = decode_main(args.dat.read_bytes())
-        if manifest["main"]["sha256"] != EXPECTED_MAIN_SHA256:
-            raise ValueError("decoded main image does not match the verified E141 hash")
+        if manifest["main"]["sha256"] != MAIN_SHA256:
+            raise ValueError("DAT did not decode to the verified E141 ARM image")
         print(json.dumps(inspect(main), ensure_ascii=False, indent=2))
     except (OSError, ValueError, struct.error) as error:
         parser.error(str(error))
