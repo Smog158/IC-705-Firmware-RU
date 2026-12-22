@@ -74,3 +74,38 @@ Terminology must be checked against the actual E-series menu context and availab
 - [ ] All tests pass; no experimental DAT is flashed.
 
 **Status:** investigation and preview preparation only. No flashable Russian E141 firmware is claimed by this document.
+
+
+## Read-only E-series workflow already available in the repository
+
+The repository's generic envelope tools support both observed 705E and 705J container layouts. This is a useful first pass, but it does not mean that Japanese menu addresses or font tables apply to E-series firmware.
+
+For the supplied E141 file, run from the project root:
+
+```powershell
+$py = '.\\.venv\\Scripts\\python.exe'
+& $py -m tools.firmware_scan layout .\\firmware\\705E141.dat
+& $py -m tools.firmware_scan scan .\\firmware\\705E141.dat --block 65536
+& $py -m tools.decode_705_main .\\firmware\\705E141.dat .analysis\\e141-main
+& $py -m tools.probe_ui_resources .\\firmware\\705E141.dat
+```
+
+If an official E140 DAT is available locally, first verify its identity and compare the checked payload groups:
+
+```powershell
+& $py -m tools.firmware_scan layout .\\firmware\\705E140.dat
+& $py -m tools.firmware_scan compare-groups .\\firmware\\705E140.dat .\\firmware\\705E141.dat
+& $py -m tools.probe_ui_resources .\\firmware\\705E140.dat .\\firmware\\705E141.dat
+```
+
+The published E140 baseline SHA-256 recorded by the existing converter is `132383f8388641d02d0fadaccf9878d01a1960fa77a028328f0eb33dcfbc147b`. Treat this as a reference fingerprint, not as proof that an arbitrary file is official E140. Verify the complete file hash and every stored group digest before interpreting differences.
+
+### Tool boundaries
+
+- `firmware_scan layout` checks the observed container layout and stored MD5 records. It does not authenticate Icom's publisher signature.
+- `compare-groups` aligns the validated A/B/C/D groups before byte comparison; it is preferable to comparing whole files at fixed offsets when group lengths change.
+- `decode_705_main` extracts the bootstrap and main image using the observed generic container decoder. The result still needs an E-series identity and memory-map validation before interpreting code addresses.
+- `probe_ui_resources` only searches candidate strings, common font signatures and CI-V selector byte patterns. A missing hit does not prove a feature or resource is absent.
+- `probe_705_menu_text` and `probe_705_fonts` are explicitly gated to Japanese J132/J140 samples. Do **not** use their hard-coded addresses or claim their results for E141.
+
+The current workspace does not contain the user's `705E141.dat` binary, so no E141 hash, group verification, extracted main-image hash, or E140↔E141 diff is claimed yet. Attach the exact official E141 DAT in this conversation to run the checks against the real input. Keep the original file unchanged.
