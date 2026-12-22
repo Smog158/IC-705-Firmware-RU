@@ -109,3 +109,20 @@ The published E140 baseline SHA-256 recorded by the existing converter is `13238
 - `probe_705_menu_text` and `probe_705_fonts` are explicitly gated to Japanese J132/J140 samples. Do **not** use their hard-coded addresses or claim their results for E141.
 
 The current workspace does not contain the user's `705E141.dat` binary, so no E141 hash, group verification, extracted main-image hash, or E140↔E141 diff is claimed yet. Attach the exact official E141 DAT in this conversation to run the checks against the real input. Keep the original file unchanged.
+
+
+## Correction after checking the existing E141 research
+
+The earlier statement in this document that the E141 binary was unavailable and had to be reattached was too broad. The repository already contains completed E141 analysis reports and tools based on the owner's supplied DAT:
+
+- `docs/IC705_E141_CYRILLIC_FONT.md`
+- `docs/IC705_E141_CHAR_TABLES.md`
+- `docs/IC705_E141_TEXT_PATH.md`
+- `docs/LOCALIZATION_RU_STATUS.md`
+- `docs/LOCALIZATION_RU_HANDOFF.md`
+- `tools/probe_705_cyrillic_fonts.py`
+- `tools/probe_705_e141_char_tables.py`
+
+These reports record the verified DAT and extracted ARM hashes and are the current evidence baseline. The repository's `firmware/README.md` says original DAT/ZIP inputs are kept locally and are not tracked in Git. Thus the **analysis is already in the repository**, while the binary itself is not a Git-tracked file. Do not ask the owner to upload it again merely to repeat completed checks.
+
+Continue from the E141-specific text-path investigation. In particular, preserve the correction that the 18 tables contain seven 16-bit fields per character record; do not describe them as flat Unicode arrays. The next unresolved question is the runtime meaning of those fields and the actual menu-selected selectors.
