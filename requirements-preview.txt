@@ -1,0 +1,2 @@
+# Optional dependency for the 480x272 Russian layout-study PNG renderer.
+Pillow>=10.0
