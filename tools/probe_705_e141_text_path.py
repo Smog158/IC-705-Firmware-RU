@@ -13,9 +13,9 @@ MAIN_SHA256 = "c6dcce4721b373bce1554abdc6a00d74726b4214f7d20e2e146577504b2692a9"
 MAP_POINTERS = 0x20142138
 MAP_COUNT = 18
 MAP_WORDS = 716
-CONVERTER = 0x2013C9D4
-TEXT_WRAPPER = 0x2013D220
-SELECTOR_INIT = 0x201356D4
+CONVERTER = 0x201419D4
+TEXT_WRAPPER = 0x20142220
+SELECTOR_INIT = 0x2013A6D4
 LABELS = {
     "display_english": b"Display Language\0",
     "system_english": b"System Language\0",
@@ -113,8 +113,9 @@ def inspect(main):
         "selector_state": {
             "family_byte_address": "0x20380CE0",
             "map_variant_byte_address": "0x20380CE2",
+            "initializer_inputs": ["0x204BAB5C", "0x204BD690"],
             "notes": (
-                "The initializer at 0x201356D4 stores selector bytes used by the text wrapper. "
+                "The initializer at 0x2013A6D4 stores selector bytes used by the text wrapper. "
                 "The converter accepts family values 0/1 and variant values 0/1/2 in its "
                 "observed branches. A full E140 boot-state trace is still required to name "
                 "these selectors and confirm which mapping is used by each menu page."
