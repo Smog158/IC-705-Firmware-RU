@@ -39,10 +39,11 @@ def bl_target(pc, word):
 
 
 def direct_bl_sites(main, target):
+    """Return aligned A32 BL candidates; code/data and Thumb calls need separate validation."""
     sites = []
     for off in range(0, len(main) - 3, 4):
         word, = struct.unpack_from("<I", main, off)
-        if word & 0x0F000000 == 0x0B000000:
+        if word & 0x0F000000 == 0x0B000000 and (word >> 28) != 0xF:
             pc = BASE + off
             if bl_target(pc, word) == target:
                 sites.append(hex(pc))
@@ -105,6 +106,7 @@ def inspect(main):
         "records_per_map": MAP_WORDS,
         "fields_per_record": 7,
         "maps": tables,
+        "direct_calls_scope": "Aligned A32 BL candidates only; excludes BLX immediate, Thumb calls and does not distinguish embedded data.",
         "direct_calls": {
             "to_character_map_converter": {"count": len(converter_calls), "sites": converter_calls},
             "to_text_conversion_wrapper": {"count": len(wrapper_calls), "sites": wrapper_calls[:80],
@@ -118,7 +120,7 @@ def inspect(main):
             "notes": (
                 "The initializer at 0x2013A6D4 stores selector bytes used by the text wrapper. "
                 "The converter accepts family values 0/1 and variant values 0/1/2 in its "
-                "observed branches. A full E140 boot-state trace is still required to name "
+                "observed branches. A full E141 boot-state trace is still required to name "
                 "these selectors and confirm which mapping is used by each menu page."
             ),
         },
@@ -126,7 +128,7 @@ def inspect(main):
             "E141 contains built-in character-index-to-16-bit-value maps, and the stock "
             "text-conversion path calls the routine that selects among them. This is stronger "
             "than merely finding unused Unicode-looking data, but it does not yet prove that "
-            "the Russian map is selected by the normal E140 menu at runtime."
+            "the Russian map is selected by the normal E141 menu at runtime."
         ),
     }
 
