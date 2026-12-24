@@ -97,6 +97,31 @@ def inspect(dat):
             if main[off:off + len(raw)] != raw:
                 raise ValueError(f"resource bytes mismatch for {item['label']} {key}")
 
+    # The same option-list pointer is shared by SPEECH Language,
+    # Display Language and System Language in the original E141.
+    option_array_address = 0x202ED838
+    option_pointers = struct.unpack_from("<4I", main, option_array_address - BASE)
+    expected_options = (0x20358B9C, 0x20358B90, 0x20358BA4, 0x20358BAC)
+    if option_pointers != expected_options:
+        raise ValueError("unexpected E141 language option pointer array")
+    for address, raw in [
+        (0x20358B9C, b"English\\0"),
+        (0x20358B90, b"Japanese\\0"),
+        (0x20358BA4, bytes.fromhex("89 70 8c ea 00")),
+        (0x20358BAC, bytes.fromhex("93 fa 96 7b 8c ea 00")),
+    ]:
+        off = address - BASE
+        if main[off:off + len(raw)] != raw:
+            raise ValueError(f"language option string mismatch at 0x{address:08X}")
+    option_users = {
+        "SPEECH Language": (0x202EF964, 0x202EF95C, 0x2035D1A0),
+        "Display Language": (0x202F114C, 0x202F1144, 0x2035D1C0),
+        "System Language": (0x202F1188, 0x202F1180, 0x2035D1B0),
+    }
+    for _label, (list_field, text_field, text_address) in option_users.items():
+        check_word(main, list_field, option_array_address)
+        check_word(main, text_field, text_address)
+
     return {
         "base": "European IC-705 E141",
         "main_sha256": MAIN_SHA256,
@@ -133,6 +158,16 @@ def inspect(dat):
                 "japanese_encoding": "Shift-JIS bytes",
             } for p in pairs
         ],
+        "language_option_list": {
+            "address": f"0x{option_array_address:08X}",
+            "entries": [
+                {"address": f"0x{option_pointers[0]:08X}", "text": "English"},
+                {"address": f"0x{option_pointers[1]:08X}", "text": "Japanese"},
+                {"address": f"0x{option_pointers[2]:08X}", "text": "英語"},
+                {"address": f"0x{option_pointers[3]:08X}", "text": "日本語"},
+            ],
+            "shared_by": list(option_users),
+        },
         "scope": (
             "Static instruction and resource-pointer verification only. The normal "
             "string path decodes byte strings to UTF-16 code units before glyph work. "
