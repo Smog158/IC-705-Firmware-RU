@@ -100,6 +100,14 @@ def build(dat):
         if get_u32(main, address) != expected:
             raise ValueError(f"unexpected E141 descriptor word at 0x{address:08X}")
 
+    original_option_refs = []
+    for off in range(0, len(main) - 3, 4):
+        value, = struct.unpack_from("<I", main, off)
+        if value == 0x202ED838:
+            original_option_refs.append(BASE + off)
+    if sorted(original_option_refs) != [0x202EF964, 0x202F114C, 0x202F1188]:
+        raise ValueError("unexpected additional users of the original language option list")
+
     raw_checks = [
         (0x20358B9C, b"English\0"),
         (0x20358B90, b"Japanese\0"),
