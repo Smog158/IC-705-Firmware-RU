@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IC-705 E141 — русский интерфейс, макет</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#20262c;color:#eee;font:16px system-ui;display:grid;place-items:center;min-height:100vh;padding:12px}.radio{width:min(100%,760px);background:#141719;border:2px solid #59636b;border-radius:20px;padding:18px}.screen{aspect-ratio:480/272;background:#080b0c;border:2px solid #78838b;display:flex;flex-direction:column;overflow:hidden}.bar{background:#324650;padding:8px 12px;display:flex;justify-content:space-between;font-weight:bold}.path{padding:8px 12px;color:#a6c5d1;font-size:13px}.items{flex:1;overflow:auto;padding:0 10px}.item{width:100%;display:flex;justify-content:space-between;text-align:left;background:none;border:0;border-bottom:1px solid #36434a;color:#eee;padding:8px 10px;font:inherit;cursor:pointer}.item:focus-visible,.item.active{outline:2px solid #ffbd3e;background:#26383e}.value{color:#8ed8eb;margin-left:12px}.foot{display:flex;justify-content:space-around;background:#263238;padding:7px}.foot button{background:#3a4950;color:white;border:1px solid #65747c;border-radius:4px;padding:5px 12px;cursor:pointer}.note{font-size:13px;color:#b9c3c8;line-height:1.5}.toolbar{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}button{touch-action:manipulation}
+</style></head><body><main class="radio"><section class="screen" aria-label="Макет экрана IC-705"><div class="bar"><span id="heading">МЕНЮ</span><span id="language">РУССКИЙ</span></div><div class="path" id="path"></div><div class="items" id="items"></div><div class="foot"><button id="back">Назад</button><button id="up">▲</button><button id="down">▼</button><button id="enter">Выбор</button></div></section><div class="toolbar"><button id="toggle">English / Русский</button><button id="reset">Сбросить макет</button></div><p class="note">Офлайн-макет для европейской E141. Переводы являются кандидатами; это не дамп реального меню, не эмулятор прошивки и не файл для установки. Частоты, позывные, единицы и радиолюбительские сокращения сохраняются без перевода.</p></main>
+<script>
+"use strict";
+const menu={
+ root:[["Set","Настройки","set"],["Display","Дисплей","display"],["Connectors","Разъёмы","connectors"],["Function","Функции","function"],["GPS","GPS","gps"],["SD Card","Карта SD","sd"],["About","О трансивере","about"]],
+ set:[["Display","Дисплей","display"],["Connectors","Разъёмы","connectors"],["Function","Функции","function"],["Time Set","Дата и время","time"],["SD Card","Карта SD","sd"],["Others","Прочее","others"]],
+ display:[["Display Language","Язык интерфейса","choice:English,Русский"],["System Language","Системный язык","choice:English,Русский"],["Brightness","Яркость","number:50"],["Backlight","Подсветка","choice:ON,OFF"],["Contrast","Контраст","number:50"],["Screen Saver","Заставка","choice:ON,OFF"],["Waterfall","Водопад","waterfall"],["Scope","Спектр","scope"]],
+ connectors:[["USB Audio","Аудио USB","choice:ON,OFF"],["USB Serial","Последовательный USB","choice:ON,OFF"],["CI-V","CI-V","civ"],["Audio Output","Аудиовыход","choice:ON,OFF"]],
+ function:[["Squelch","Шумоподавитель","number:0"],["Power","Мощность","number:10"],["Volume","Громкость","number:50"],["Frequency","Частота","value:14.074 MHz"],["Mode","Режим","choice:USB,LSB,CW,AM,FM,DV"],["Scan","Сканирование","scan"],["Memory","Память","memory"]],
+ waterfall:[["Waterfall Speed","Скорость водопада","number:3"],["Waterfall Level","Уровень водопада","number:50"],["Color","Цвет","choice:Blue,Gray"]],
+ scope:[["Span","Полоса обзора","value:100 kHz"],["Reference Level","Опорный уровень","value:0 dB"],["Hold","Удержание","choice:ON,OFF"]],
+ scan:[["Start Scan","Начать сканирование","value:"],["Stop Scan","Остановить сканирование","value:"],["Resume","Возобновить","value:"]],
+ memory:[["Save","Сохранить","value:"],["Load","Загрузить","value:"],["Delete","Удалить","value:"]],
+ civ:[["CI-V Address","Адрес CI-V","value:A4h"],["Baud Rate","Скорость передачи","value:115200 bps"]],
+ time:[["Date","Дата","value:"],["Time","Время","value:"],["Time Zone","Часовой пояс","value:UTC+3"]],
+ gps:[["GPS","GPS","choice:ON,OFF"],["Position","Координаты","value:"],["Altitude","Высота","value:"]],
+ sd:[["Load","Загрузить","value:"],["Save","Сохранить","value:"],["Firmware Update","Обновление прошивки","value:"],["Format","Форматировать","value:"]],
+ others:[["Reset","Сброс","value:"],["Information","Информация","value:"]],
+ about:[["Firmware Version","Версия прошивки","value:E141"],["Model","Модель","value:IC-705"]]
+};
+let lang="ru", stack=["root"], selected=0, values={};
+const $=id=>document.getElementById(id);
+function label(en,ru){return lang==="ru"?ru:en}
+function render(){
+ const key=stack.at(-1), rows=menu[key];selected=Math.max(0,Math.min(selected,rows.length-1));
+ $("heading").textContent=lang==="ru"?"МЕНЮ":"MENU";$("language").textContent=lang==="ru"?"РУССКИЙ":"ENGLISH";
+ $("path").textContent=stack.map(k=>k==="root"?"MENU":k).join(" › ");
+ $("items").replaceChildren(...rows.map((r,i)=>{
+  const b=document.createElement("button");b.className="item"+(i===selected?" active":"");
+  const name=document.createElement("span");name.textContent=label(r[0],r[1]);b.append(name);
+  if(!menu[r[2]]){const v=document.createElement("span");v.className="value";v.textContent=values[key+":"+i]??r[2].split(":")[1]??"";b.append(v)}
+  b.onclick=()=>{selected=i;enter()};return b;
+ }));
+ $("back").textContent=label("Back","Назад");$("enter").textContent=label("Select","Выбор");
+ $("items").children[selected]?.scrollIntoView({block:"nearest"});
+}
+function enter(){const key=stack.at(-1),r=menu[key][selected],spec=r[2];if(menu[spec]){stack.push(spec);selected=0}else if(spec.startsWith("choice:")){const choices=spec.slice(7).split(","),old=values[key+":"+selected]??choices[0];values[key+":"+selected]=choices[(choices.indexOf(old)+1)%choices.length]}else if(spec.startsWith("number:")){values[key+":"+selected]=String((Number(values[key+":"+selected]??spec.slice(7))+10)%110)}render()}
+$("back").onclick=()=>{if(stack.length>1){stack.pop();selected=0}render()};
+$("up").onclick=()=>{selected--;render()};$("down").onclick=()=>{selected++;render()};$("enter").onclick=enter;
+$("toggle").onclick=()=>{lang=lang==="ru"?"en":"ru";render()};$("reset").onclick=()=>{stack=["root"];selected=0;values={};lang="ru";render()};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowUp")$("up").click();if(e.key==="ArrowDown")$("down").click();if(e.key==="Enter")enter();if(e.key==="Escape")$("back").click()});render();
+</script></body></html>
