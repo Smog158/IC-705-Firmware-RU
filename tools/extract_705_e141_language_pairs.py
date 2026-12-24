@@ -1,4 +1,8 @@
-"""Extract candidate two-variant text descriptors from original E141 (read-only)."""
+"""Extract candidate two-string descriptors from original E141 (read-only).
+
+The two pointers are not assumed to be language alternatives. See
+IC705_E141_RESOURCE_DESCRIPTOR_AUDIT.md before interpreting or patching them.
+"""
 import argparse
 import json
 import struct
