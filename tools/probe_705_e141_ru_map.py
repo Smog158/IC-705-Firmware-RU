@@ -1,8 +1,8 @@
-"""Verify the E141 main lookup table's Cyrillic-to-glyph mapping (read-only).
+"""Verify static Cyrillic glyph-ID values in E141's lookup data (read-only).
 
-This proves the converter can return the built-in TTF glyph IDs for Russian
-letters when called with the corresponding internal character indexes. It does
-not prove that every firmware text source can emit those indexes.
+The checked entries are table slots 600..665, NOT proven input indexes for the
+text converter. The converter's third argument is guarded to values below 0xB3.
+This probe deliberately distinguishes static table contents from reachability.
 """
 import argparse
 import json
@@ -16,7 +16,7 @@ BASE = 0x20005000
 MAIN_SHA256 = "c6dcce4721b373bce1554abdc6a00d74726b4214f7d20e2e146577504b2692a9"
 TABLE_ADDRESS = 0x2031B6B8
 TABLE_FIRST_INDEX = 160
-FIRST_RUSSIAN_INDEX = 600
+FIRST_RUSSIAN_TABLE_SLOT = 600
 RUSSIAN = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"
 
 
@@ -25,12 +25,24 @@ def inspect(dat):
     if manifest["main"]["sha256"] != MAIN_SHA256:
         raise ValueError("not the verified European E141 ARM image")
 
-    # The converter's selector-family 0, index >=160 path loads this literal
-    # table for all three selector variants (0, 1, 2).
+    # This literal points into the E141 lookup data. Do not infer that every
+    # slot in the 716-word region is reachable through the converter.
     literal_offset = 0x2014215C - BASE
     table_pointer, = struct.unpack_from("<I", main, literal_offset)
     if table_pointer != TABLE_ADDRESS:
         raise ValueError(f"unexpected E141 lookup pointer: 0x{table_pointer:08X}")
+
+    # Guard the converter's actual third-argument input limit. The wrapper
+    # passes its original r2 argument through as converter r2.
+    cmp_word, = struct.unpack_from("<I", main, 0x201419E0 - BASE)
+    branch_word, = struct.unpack_from("<I", main, 0x201419E4 - BASE)
+    imm = branch_word & 0xFFFFFF
+    if imm & 0x800000:
+        imm -= 1 << 24
+    branch_target = (0x201419E4 + 8 + (imm << 2)) & 0xFFFFFFFF
+    if cmp_word != 0xE3520FB3 or branch_target != 0x20141C44:
+        raise ValueError("unexpected E141 converter input guard; re-audit reachability")
+    converter_r2_exclusive_limit = 0xB3
 
     _font_report, fonts = probe(dat, RUSSIAN)
     font = fonts[0]
@@ -59,8 +71,8 @@ def inspect(dat):
     values = struct.unpack_from("<716H", main, table_offset)
     rows = []
     for pos, char in enumerate(RUSSIAN):
-        internal_index = FIRST_RUSSIAN_INDEX + pos
-        glyph_id = values[internal_index - TABLE_FIRST_INDEX]
+        table_entry_index = FIRST_RUSSIAN_TABLE_SLOT + pos
+        glyph_id = values[table_entry_index - TABLE_FIRST_INDEX]
         expected = glyph4(subtable, ord(char))
         if glyph_id != expected or glyph_id == 0:
             raise ValueError(
@@ -68,7 +80,7 @@ def inspect(dat):
                 f"lookup={glyph_id}, cmap={expected}"
             )
         rows.append({
-            "index": internal_index,
+            "table_entry_index": table_entry_index,
             "character": char,
             "unicode": f"U+{ord(char):04X}",
             "glyph_id": glyph_id,
@@ -77,16 +89,17 @@ def inspect(dat):
         "base": "European IC-705 E141",
         "main_sha256": MAIN_SHA256,
         "lookup_table_address": f"0x{TABLE_ADDRESS:08X}",
-        "selector_family": 0,
-        "selector_variants": [0, 1, 2],
-        "internal_index_range": [FIRST_RUSSIAN_INDEX, FIRST_RUSSIAN_INDEX + len(RUSSIAN) - 1],
+        "table_entry_range": [FIRST_RUSSIAN_TABLE_SLOT, FIRST_RUSSIAN_TABLE_SLOT + len(RUSSIAN) - 1],
+        "converter_third_argument_r2_exclusive_limit": converter_r2_exclusive_limit,
+        "direct_input_reachability": "NOT PROVEN: slots 600..665 exceed the converter's guarded r2 input range 0..178 and must not be described as directly callable glyph indexes.",
         "verified_characters": len(rows),
         "mapping": rows,
         "scope": (
-            "Static lookup proof only: the E141 converter table returns the exact "
-            "built-in TTF glyph IDs for all 66 Russian letters, including Ё/ё. "
-            "This does not yet prove that menu/resource strings or the text-input "
-            "path can generate these internal indexes."
+            "Static data proof only: table slots 600..665 contain the exact built-in "
+            "TTF Glyph IDs for all 66 Russian letters, including Ё/ё. The converter "
+            "rejects a direct third-argument r2 value >= 0xB3, so these slot numbers "
+            "are not directly reachable through the currently traced wrapper path. "
+            "The normal text decoder is a separate path and must be traced/extended."
         ),
     }
 
