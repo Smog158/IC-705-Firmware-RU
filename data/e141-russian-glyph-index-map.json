@@ -1,0 +1,406 @@
+{
+  "base": "European IC-705 E141",
+  "main_sha256": "c6dcce4721b373bce1554abdc6a00d74726b4214f7d20e2e146577504b2692a9",
+  "selector_family": 0,
+  "table_address": "0x2031B6B8",
+  "internal_index_first": 600,
+  "encoding_note": "Internal renderer indexes proven by the E141 lookup table; this is not yet a complete source-string encoding specification.",
+  "characters": [
+    {
+      "index": 600,
+      "character": "А",
+      "unicode": "U+0410",
+      "glyph_id": 586
+    },
+    {
+      "index": 601,
+      "character": "Б",
+      "unicode": "U+0411",
+      "glyph_id": 587
+    },
+    {
+      "index": 602,
+      "character": "В",
+      "unicode": "U+0412",
+      "glyph_id": 588
+    },
+    {
+      "index": 603,
+      "character": "Г",
+      "unicode": "U+0413",
+      "glyph_id": 589
+    },
+    {
+      "index": 604,
+      "character": "Д",
+      "unicode": "U+0414",
+      "glyph_id": 590
+    },
+    {
+      "index": 605,
+      "character": "Е",
+      "unicode": "U+0415",
+      "glyph_id": 591
+    },
+    {
+      "index": 606,
+      "character": "Ё",
+      "unicode": "U+0401",
+      "glyph_id": 592
+    },
+    {
+      "index": 607,
+      "character": "Ж",
+      "unicode": "U+0416",
+      "glyph_id": 593
+    },
+    {
+      "index": 608,
+      "character": "З",
+      "unicode": "U+0417",
+      "glyph_id": 594
+    },
+    {
+      "index": 609,
+      "character": "И",
+      "unicode": "U+0418",
+      "glyph_id": 595
+    },
+    {
+      "index": 610,
+      "character": "Й",
+      "unicode": "U+0419",
+      "glyph_id": 596
+    },
+    {
+      "index": 611,
+      "character": "К",
+      "unicode": "U+041A",
+      "glyph_id": 597
+    },
+    {
+      "index": 612,
+      "character": "Л",
+      "unicode": "U+041B",
+      "glyph_id": 598
+    },
+    {
+      "index": 613,
+      "character": "М",
+      "unicode": "U+041C",
+      "glyph_id": 599
+    },
+    {
+      "index": 614,
+      "character": "Н",
+      "unicode": "U+041D",
+      "glyph_id": 600
+    },
+    {
+      "index": 615,
+      "character": "О",
+      "unicode": "U+041E",
+      "glyph_id": 601
+    },
+    {
+      "index": 616,
+      "character": "П",
+      "unicode": "U+041F",
+      "glyph_id": 602
+    },
+    {
+      "index": 617,
+      "character": "Р",
+      "unicode": "U+0420",
+      "glyph_id": 603
+    },
+    {
+      "index": 618,
+      "character": "С",
+      "unicode": "U+0421",
+      "glyph_id": 604
+    },
+    {
+      "index": 619,
+      "character": "Т",
+      "unicode": "U+0422",
+      "glyph_id": 605
+    },
+    {
+      "index": 620,
+      "character": "У",
+      "unicode": "U+0423",
+      "glyph_id": 606
+    },
+    {
+      "index": 621,
+      "character": "Ф",
+      "unicode": "U+0424",
+      "glyph_id": 607
+    },
+    {
+      "index": 622,
+      "character": "Х",
+      "unicode": "U+0425",
+      "glyph_id": 608
+    },
+    {
+      "index": 623,
+      "character": "Ц",
+      "unicode": "U+0426",
+      "glyph_id": 609
+    },
+    {
+      "index": 624,
+      "character": "Ч",
+      "unicode": "U+0427",
+      "glyph_id": 610
+    },
+    {
+      "index": 625,
+      "character": "Ш",
+      "unicode": "U+0428",
+      "glyph_id": 611
+    },
+    {
+      "index": 626,
+      "character": "Щ",
+      "unicode": "U+0429",
+      "glyph_id": 612
+    },
+    {
+      "index": 627,
+      "character": "Ъ",
+      "unicode": "U+042A",
+      "glyph_id": 613
+    },
+    {
+      "index": 628,
+      "character": "Ы",
+      "unicode": "U+042B",
+      "glyph_id": 614
+    },
+    {
+      "index": 629,
+      "character": "Ь",
+      "unicode": "U+042C",
+      "glyph_id": 615
+    },
+    {
+      "index": 630,
+      "character": "Э",
+      "unicode": "U+042D",
+      "glyph_id": 616
+    },
+    {
+      "index": 631,
+      "character": "Ю",
+      "unicode": "U+042E",
+      "glyph_id": 617
+    },
+    {
+      "index": 632,
+      "character": "Я",
+      "unicode": "U+042F",
+      "glyph_id": 618
+    },
+    {
+      "index": 633,
+      "character": "а",
+      "unicode": "U+0430",
+      "glyph_id": 619
+    },
+    {
+      "index": 634,
+      "character": "б",
+      "unicode": "U+0431",
+      "glyph_id": 620
+    },
+    {
+      "index": 635,
+      "character": "в",
+      "unicode": "U+0432",
+      "glyph_id": 621
+    },
+    {
+      "index": 636,
+      "character": "г",
+      "unicode": "U+0433",
+      "glyph_id": 622
+    },
+    {
+      "index": 637,
+      "character": "д",
+      "unicode": "U+0434",
+      "glyph_id": 623
+    },
+    {
+      "index": 638,
+      "character": "е",
+      "unicode": "U+0435",
+      "glyph_id": 624
+    },
+    {
+      "index": 639,
+      "character": "ё",
+      "unicode": "U+0451",
+      "glyph_id": 625
+    },
+    {
+      "index": 640,
+      "character": "ж",
+      "unicode": "U+0436",
+      "glyph_id": 626
+    },
+    {
+      "index": 641,
+      "character": "з",
+      "unicode": "U+0437",
+      "glyph_id": 627
+    },
+    {
+      "index": 642,
+      "character": "и",
+      "unicode": "U+0438",
+      "glyph_id": 628
+    },
+    {
+      "index": 643,
+      "character": "й",
+      "unicode": "U+0439",
+      "glyph_id": 629
+    },
+    {
+      "index": 644,
+      "character": "к",
+      "unicode": "U+043A",
+      "glyph_id": 630
+    },
+    {
+      "index": 645,
+      "character": "л",
+      "unicode": "U+043B",
+      "glyph_id": 631
+    },
+    {
+      "index": 646,
+      "character": "м",
+      "unicode": "U+043C",
+      "glyph_id": 632
+    },
+    {
+      "index": 647,
+      "character": "н",
+      "unicode": "U+043D",
+      "glyph_id": 633
+    },
+    {
+      "index": 648,
+      "character": "о",
+      "unicode": "U+043E",
+      "glyph_id": 634
+    },
+    {
+      "index": 649,
+      "character": "п",
+      "unicode": "U+043F",
+      "glyph_id": 635
+    },
+    {
+      "index": 650,
+      "character": "р",
+      "unicode": "U+0440",
+      "glyph_id": 636
+    },
+    {
+      "index": 651,
+      "character": "с",
+      "unicode": "U+0441",
+      "glyph_id": 637
+    },
+    {
+      "index": 652,
+      "character": "т",
+      "unicode": "U+0442",
+      "glyph_id": 638
+    },
+    {
+      "index": 653,
+      "character": "у",
+      "unicode": "U+0443",
+      "glyph_id": 639
+    },
+    {
+      "index": 654,
+      "character": "ф",
+      "unicode": "U+0444",
+      "glyph_id": 640
+    },
+    {
+      "index": 655,
+      "character": "х",
+      "unicode": "U+0445",
+      "glyph_id": 641
+    },
+    {
+      "index": 656,
+      "character": "ц",
+      "unicode": "U+0446",
+      "glyph_id": 642
+    },
+    {
+      "index": 657,
+      "character": "ч",
+      "unicode": "U+0447",
+      "glyph_id": 643
+    },
+    {
+      "index": 658,
+      "character": "ш",
+      "unicode": "U+0448",
+      "glyph_id": 644
+    },
+    {
+      "index": 659,
+      "character": "щ",
+      "unicode": "U+0449",
+      "glyph_id": 645
+    },
+    {
+      "index": 660,
+      "character": "ъ",
+      "unicode": "U+044A",
+      "glyph_id": 646
+    },
+    {
+      "index": 661,
+      "character": "ы",
+      "unicode": "U+044B",
+      "glyph_id": 647
+    },
+    {
+      "index": 662,
+      "character": "ь",
+      "unicode": "U+044C",
+      "glyph_id": 648
+    },
+    {
+      "index": 663,
+      "character": "э",
+      "unicode": "U+044D",
+      "glyph_id": 649
+    },
+    {
+      "index": 664,
+      "character": "ю",
+      "unicode": "U+044E",
+      "glyph_id": 650
+    },
+    {
+      "index": 665,
+      "character": "я",
+      "unicode": "U+044F",
+      "glyph_id": 651
+    }
+  ]
+}
