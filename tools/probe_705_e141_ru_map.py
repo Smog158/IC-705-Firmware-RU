@@ -36,18 +36,14 @@ def inspect(dat):
     font = fonts[0]
     # Parse the same checked Unicode cmap format-4 table as the font probe.
     num_tables, = struct.unpack_from(">H", font, 4)
-    cmap_offset = None
+    cmap_offset = cmap_length = None
     for i in range(num_tables):
-        tag, _checksum, offset, _size = struct.unpack_from(">4sIII", font, 12 + 16 * i)
+        tag, _checksum, offset, size = struct.unpack_from(">4sIII", font, 12 + 16 * i)
         if tag == b"cmap":
-            cmap_offset = offset
+            cmap_offset, cmap_length = offset, size
             break
     if cmap_offset is None:
         raise ValueError("main TTF has no cmap")
-    cmap_length = struct.unpack_from(">I", font, 12 + 16 * next(
-        i for i in range(num_tables)
-        if struct.unpack_from(">4s", font, 12 + 16 * i)[0] == b"cmap"
-    ) + 12)[0]
     cmap = font[cmap_offset:cmap_offset + cmap_length]
     cmap_table_count, = struct.unpack_from(">H", cmap, 2)
     subtable = None
