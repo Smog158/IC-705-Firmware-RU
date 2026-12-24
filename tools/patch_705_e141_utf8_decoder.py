@@ -45,6 +45,53 @@ def branch_word(source, target):
         raise ValueError("A32 branch target out of range or unaligned")
     return 0xEA000000 | ((delta >> 2) & 0xFFFFFF)
 
+def check_cave_unreferenced(main):
+    """Reject the candidate cave if static A32/Thumb references point into it."""
+    start, end = CAVE, CAVE_END
+
+    # Absolute pointers, including unaligned data fields.
+    for off in range(len(main) - 3):
+        value, = struct.unpack_from("<I", main, off)
+        if start <= value < end:
+            raise ValueError(f"absolute pointer into candidate cave at 0x{BASE + off:08X}")
+
+    # Aligned A32 direct branches and PC-relative LDR literals.
+    for off in range(0, len(main) - 3, 4):
+        word, = struct.unpack_from("<I", main, off)
+        address = BASE + off
+        if word & 0x0E000000 == 0x0A000000:
+            target = branch_target(address, word)
+            if start <= target < end:
+                raise ValueError(f"A32 branch into candidate cave at 0x{address:08X}")
+        if word & 0x0C5F0000 == 0x041F0000:
+            displacement = word & 0xFFF
+            target = address + 8 + (displacement if word & (1 << 23) else -displacement)
+            if start <= target < end:
+                raise ValueError(f"A32 literal load into candidate cave at 0x{address:08X}")
+
+    # Thumb literal loads and short conditional/unconditional branches.
+    for off in range(0, len(main) - 1, 2):
+        half, = struct.unpack_from("<H", main, off)
+        address = BASE + off
+        if half & 0xF800 == 0x4800:
+            target = ((address + 4) & ~3) + ((half & 0xFF) << 2)
+            if start <= target < end:
+                raise ValueError(f"Thumb literal load into candidate cave at 0x{address:08X}")
+        if half & 0xF800 == 0xE000:
+            imm = half & 0x7FF
+            if imm & 0x400:
+                imm -= 0x800
+            target = address + 4 + (imm << 1)
+            if start <= target < end:
+                raise ValueError(f"Thumb branch into candidate cave at 0x{address:08X}")
+        if half & 0xF000 == 0xD000 and ((half >> 8) & 0xF) < 0xE:
+            imm = half & 0xFF
+            if imm & 0x80:
+                imm -= 0x100
+            target = address + 4 + (imm << 1)
+            if start <= target < end:
+                raise ValueError(f"Thumb conditional branch into candidate cave at 0x{address:08X}")
+
 def self_test():
     chars = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя"
     for char in chars:
@@ -68,6 +115,7 @@ def patch(dat):
         raise ValueError("patch exceeds reserved candidate cave")
     if any(main[cave_off:cave_off + len(PATCH_BYTES)]):
         raise ValueError("candidate code cave is not zero-filled")
+    check_cave_unreferenced(main)
     hook = branch_word(PATCH_SITE, CAVE)
     if hook != PATCH_SITE_BRANCH:
         raise ValueError("unexpected branch encoding")
